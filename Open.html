@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-S+jEzrUQQD7zpukbpjkhnYrGoWBIcjlJvQufGaKz7Bw='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-8OBAvjLmXAbFFAqBBn4k/svd+IbZh3e6ZXws6MaQNbc='; base-uri 'none'; form-action 'none'">
 <title>Next up · Remote work directory</title>
 <style>
 #explain{margin-top:10px;max-width:90ch}
@@ -107,6 +107,7 @@ const searchable=data.map(r=>{
 });
 function render(){
  const terms=$('find').value.trim().toLowerCase().split(/\s+/).filter(Boolean),kind=$('type').value,policy=$('policy').value,status=$('status').value;
+ if(terms.length>=3&&['job','jobs','vacancies'].includes(terms[terms.length-1]))terms.pop();
  const filtered=!!(kind||policy||status||terms.length);
  $('share').hidden=$('reset').hidden=!filtered;$('fallback').hidden=true;
  result=data.filter((r,i)=>{
@@ -117,7 +118,7 @@ function render(){
   if((policy==='async'||policy==='both')&&r.Async!=='Yes')return false;
   if((policy==='global'||policy==='both')&&r.Pay!=='Global')return false;
   if(policy==='mentions'&&r.Async!=='Yes'&&!searchable[i].includes('async'))return false;
-  return terms.every(w=>searchable[i].includes(w));
+  return terms.every(w=>w==='rss'?!!r.RSS_URL:((w==='feed'||w==='feeds')&&terms.includes('rss')||searchable[i].includes(w)));
  });
  const hints=[];
  if(!filtered)hints.push('Includes 480 research leads and 7 paused sources. Use the status filter to exclude them.');

@@ -3,6 +3,7 @@ import hashlib, re
 from datetime import date
 from urllib.parse import urlsplit,urlunsplit,parse_qsl,urlencode
 from collector.payparse import components
+from collector.conditions import OFFICE_TEXT, RESIDENCY, MARKET_TEXT
 
 def norm(s):
     return ' '.join(str(s or '').casefold().split())
@@ -43,26 +44,6 @@ RISK=re.compile(r'(?i)\b(?:unpaid (?:trial|test|assignment)|free (?:sample|test 
 SYNC=re.compile(r'(?i)\b(?:(?:must|mandatory|required|minimum).{0,58}(?:overlap|office attendance|time zone|core hours)|[3-9]\+? (?:hours?|hrs?) (?:of )?overlap|fixed (?:shift|hours)|office (?:only|based))\b')
 UNIVERSAL=r'(?:worldwide|work from anywhere|anywhere in the world|globally remote|remote worldwide|global remote)'
 
-OFFICE_TEXT = re.compile(
-    r'\b(?:no remote (?:work|option|positions?)|not (?:a |fully )?remote(?: role| position| job)?|'
-    r'(?:fully |strictly |100% |is |requires? |must (?:work|be) )(?:on[ -]?site|in[ -]office|in[ -]person|hybrid)|'
-    r'(?:on[ -]?site|in[ -]office|in[ -]person|hybrid) (?:role|position|job|only|required|work arrangement)|'
-    r'(?:required|mandatory) office attendance|(?:must|required to|expected to) (?:come|go|report|return|commute|work) '
-    r'(?:in|to|into|from|at) (?:our |the |an )?(?:[\w-]+ ){0,3}office|'
-    r'hybrid (?:team|schedule|arrangement)|days? (?:a |per )?week (?:in|at) (?:the |our )?office)\b')
-RESIDENCY = re.compile(
-    r'\b(?:must (?:currently )?(?:live|reside|be (?:located|based|resident|a resident)) (?:in|within|of)|'
-    r'(?:work|role|job) (?:must|can only) be (?:performed|done|based) (?:in|from)|'
-    r'(?:can|will|are) only (?:hire|accept|consider|hiring) (?:\w+ ){0,3}(?:in|from)|'
-    r'(?:open|available|restricted|limited) (?:only )?to (?:residents|applicants|candidates) (?:of|in|from)|'
-    r'(?:applicants?|candidates?|residents?) (?:based |located )?(?:in|from) [^.;\n]{1,45} only|'
-    r'(?:us|usa|united states|uk|canada|europe|india|u\.s\.)[ -]only|'
-    r'citizens? only|citizenship (?:is )?required|must (?:be|hold|have) (?:a |an )?(?:[\w.-]+ ){0,3}(?:citizen|citizenship)|'
-    r'(?:work (?:permit|authorization|authorisation)|right to work) (?:in|for))\b')
-MARKET_TEXT = re.compile(r'\b(?:depends? on (?:your )?location|based on (?:your )?(?:geo(?:graphic)? )?location|'
-                         r'location[- ]based (?:pay|salary|compensation)|varies by (?:location|region|country)|'
-                         r'(?:salary|pay|compensation) (?:range )?(?:for|in) (?:the )?(?:us|u\.s\.|united states|canada|uk))\b')
-
 def advertised_range(row, pay, currency, gig):
     """Read one explicit pay range. Bare dollars, blended bands and estimates need review."""
     if not pay or re.search(r'\b(?:ote|estimate[d]?|commission|on.target earnings|equity|bonus|total compensation)\b',pay,re.I):
@@ -70,6 +51,8 @@ def advertised_range(row, pay, currency, gig):
     if '$' in pay and not re.search(r'\b(?:'+re.escape(currency)+r'\b|(?:US|CA|AU|NZ|HK|SG)\$)',pay,re.I):
         return None
     band = row.get('posted_band')
+    if band and len(components(pay))>1:
+        return None
     if band is None:
         # Manual entries and older caches only carry the displayed salary.
         parts = components(pay)
@@ -133,14 +116,14 @@ def prep(rows,p,catalog,now):
             avoid=['internship']
         location=hits(p['home_terms'],loc)
         globe=bool(re.search(UNIVERSAL,loc))
-        excluded=any(re.search(r"\b(?:except(?: for)?|exclud(?:e|es|ing)|not (?:available |open |hiring )?(?:to |in |from )?|cannot hire (?:in |from )?|outside (?:of )?|no applicants (?:from )?)\b[^.;\n]{0,45}?(?<!\w)"+re.escape(norm(term))+r"(?!\w)",loc+' ; '+desc) or
+        excluded=any(re.search(r"\b(?:except(?: for)?|exclud(?:e|es|ing)|not (?:available |open |hiring )?(?:to |in |from )?|(?:cannot|unable to|can.t|do not|not able to) (?:currently )?hire (?:in |from )?|outside (?:of )?|no applicants (?:from )?)\b[^.;\n]{0,45}?(?<!\w)"+re.escape(norm(term))+r"(?!\w)",loc+' ; '+desc) or
                      re.search(r"(?<!\w)"+re.escape(norm(term))+r"(?!\w)(?: residents| applicants)? (?:are |is )?(?:excluded|ineligible|not (?:eligible|supported|accepted))\b",loc+' ; '+desc)
                      for term in p['home_terms'])
         if excluded:globe=False;location=[]
         remote=bool(globe or re.search(r'\b(remote|distributed|work from home|anywhere)\b',loc+' '+title))
         office=bool(re.search(r'\b(on.site|onsite|hybrid|in.office|in.person|not remote)\b',loc+' '+title))
-        office_note=bool(OFFICE_TEXT.search(desc))
-        residency=bool(RESIDENCY.search(desc))
+        office_note=bool(r.get('office_note') or OFFICE_TEXT.search(desc))
+        residency=bool(r.get('residency_note') or RESIDENCY.search(desc))
         sync=bool(SYNC.search(full))
         async_role=bool(re.search(r'\basync(?:hronous(?:ly)?)?\b',full)) and not re.search(r'\b(?:non-|not |no )async',full)
         async_company=matched.get('async_policy')=='async'
@@ -164,7 +147,7 @@ def prep(rows,p,catalog,now):
         if RISK.search(full) or r.get('safety')=='hold':holds.append('Safety review')
         if p['remote_only'] and office:holds.append('Office requirement')
         if not office and office_note:reasons.append('Check office requirement in description')
-        if residency:reasons.append('Check residency requirement in description')
+        if residency:reasons.append('Check residence or work authorization')
         if p['remote_only'] and not remote and not office:reasons.append('Remote status unclear')
         if sync:reasons.append('Check required hours')
         if not globe and not location:reasons.append('Confirm hiring region')
@@ -189,7 +172,7 @@ def prep(rows,p,catalog,now):
                     effective=round((fee*(1-float(pc)/100)-float(costs))/hours,2)
             except (ValueError,TypeError):pass
         pay_state,reason=floor_check(r,p,pay,gig,effective,
-            bool(market or policy=='regional' or MARKET_TEXT.search(desc+' '+norm(pay))))
+            bool(r.get('market_note') or market or policy=='regional' or MARKET_TEXT.search(desc+' '+norm(pay))))
         if reason:
             (holds if pay_state=='hold' else reasons).append(reason)
         skill_only=not p['roles'] and len(p['skills'])==1 and bool(skills)

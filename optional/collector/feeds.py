@@ -13,6 +13,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsp
 from xml.etree import ElementTree as ET
 
 from . import transport, payfields
+from . import conditions
 from .payparse import find_band
 
 
@@ -534,12 +535,22 @@ def normalize(source, r):
 
     # Metadata-only feeds never contribute an excerpt, location, or inferred pay.
     pay, summary, posted_band = '', '', None
+    flags = {}
     if source['store_body']:
         extras = [clean(v) for v in r.get('pay_texts', [])]
         extras.extend(clean(r.get(k)) for k in ('summary', 'excerpt', 'jobExcerpt', 'descriptionHtml', 'content_text'))
         if source.get('excerpt_chars'):
             body = body[:source['excerpt_chars']]
             extras = []
+        # Preserve warning flags rather than storing the full posting. Respect
+        # provider restrictions on body access and excerpt length above.
+        context = ' '.join(' '.join([body, *extras, clean(r.get('salary')), clean(r.get('salary_description'))]).casefold().split())
+        if conditions.RESIDENCY.search(context):
+            flags['residency_note'] = True
+        if conditions.OFFICE_TEXT.search(context):
+            flags['office_note'] = True
+        if conditions.MARKET_TEXT.search(context):
+            flags['market_note'] = True
         try:
             band = payfields.extract(kind, r, raw_title, body[:40000], [x[:30000] for x in extras])
             pay = pay_text(band)
@@ -566,7 +577,7 @@ def normalize(source, r):
     return dict(title=title[:300], company=company[:200], location=loc[:400], url=link,
                 summary=summary, kind='gig' if contract else 'job', published=posted or '', pay=pay,
                 source=source['id'], stale=False, credit=source['attribution'], posted_band=posted_band,
-                credit_url=source.get('attribution_url') or link)
+                credit_url=source.get('attribution_url') or link, **flags)
 
 
 def pay_text(band):

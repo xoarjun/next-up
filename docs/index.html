@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ZcByYRwY7unedIzi7gAGjkdGkovkeVw25fIHRmCWtUw='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-rzRiCoIZc/uWXz7CznqHoxP2mcwyu0uOl6/nAtlo/zg='; base-uri 'none'; form-action 'none'">
 <title>Next up · Remote work directory</title>
 <meta name="description" content="Search 721 links to company career pages, remote job boards, freelance platforms and other directories. Filter for async work and global pay.">
 <style>
@@ -108,6 +108,7 @@ const searchable=data.map(r=>{
 });
 function render(){
  const terms=$('find').value.trim().toLowerCase().split(/\s+/).filter(Boolean),kind=$('type').value,policy=$('policy').value,status=$('status').value;
+ if(terms.length>=3&&['job','jobs','vacancies'].includes(terms[terms.length-1]))terms.pop();
  const filtered=!!(kind||policy||status||terms.length);
  $('share').hidden=$('reset').hidden=!filtered;$('fallback').hidden=true;
  result=data.filter((r,i)=>{
@@ -118,7 +119,7 @@ function render(){
   if((policy==='async'||policy==='both')&&r.Async!=='Yes')return false;
   if((policy==='global'||policy==='both')&&r.Pay!=='Global')return false;
   if(policy==='mentions'&&r.Async!=='Yes'&&!searchable[i].includes('async'))return false;
-  return terms.every(w=>searchable[i].includes(w));
+  return terms.every(w=>w==='rss'?!!r.RSS_URL:((w==='feed'||w==='feeds')&&terms.includes('rss')||searchable[i].includes(w)));
  });
  const hints=[];
  if(!filtered)hints.push('Includes 480 research leads and 7 paused sources. Use the status filter to exclude them.');
