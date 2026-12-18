@@ -554,6 +554,9 @@ def normalize(source, r):
         try:
             band = payfields.extract(kind, r, raw_title, body[:40000], [x[:30000] for x in extras])
             pay = pay_text(band)
+            if pay and ('market_note' in flags or conditions.multiple_rates(context[:60000])):
+                flags['market_note'] = True
+                flags['pay_market'] = 'Check which published rate applies to your location'
             if pay and band:
                 # Keep a single base range with its original unit. Never collapse
                 # multiple markets, an estimate or a bonus into guaranteed pay.

@@ -3,7 +3,7 @@ import hashlib, re
 from datetime import date
 from urllib.parse import urlsplit,urlunsplit,parse_qsl,urlencode
 from collector.payparse import components
-from collector.conditions import OFFICE_TEXT, RESIDENCY, MARKET_TEXT
+from collector.conditions import OFFICE_TEXT, RESIDENCY, MARKET_TEXT, multiple_rates
 
 def norm(s):
     return ' '.join(str(s or '').casefold().split())
@@ -172,7 +172,8 @@ def prep(rows,p,catalog,now):
                     effective=round((fee*(1-float(pc)/100)-float(costs))/hours,2)
             except (ValueError,TypeError):pass
         pay_state,reason=floor_check(r,p,pay,gig,effective,
-            bool(r.get('market_note') or market or policy=='regional' or MARKET_TEXT.search(desc+' '+norm(pay))))
+            bool(r.get('market_note') or market or policy=='regional' or MARKET_TEXT.search(desc+' '+norm(pay))
+                 or (pay and not r.get('posted_band') and multiple_rates(desc))))
         if reason:
             (holds if pay_state=='hold' else reasons).append(reason)
         skill_only=not p['roles'] and len(p['skills'])==1 and bool(skills)

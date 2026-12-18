@@ -97,6 +97,7 @@ class RankingTests(unittest.TestCase):
         self.profile.update(home_terms=['India'],minimum_annual=100000)
         source=dict(kind='ashby',id='demo',store_body=True,attribution='Example')
         for restriction in ('Applicants must live in California.', 'US work authorization required.',
+                            'Candidates are required to reside in Canada.', 'Only hiring in Canada.',
                             'We are unable to hire in India.', 'You must come to the office each week.'):
             with self.subTest(restriction=restriction):
                 data=dict(self.role, salary='USD 130,000 per year', description='About our work. '*100+restriction)
@@ -108,6 +109,16 @@ class RankingTests(unittest.TestCase):
         for field in ('salary','description'):
             row=normalize(source,dict(self.role,**{field:bands}))
             self.assertEqual(self.review(**row)['category'],'check')
+        for intro in ('Base salary by country. ', ''):
+            for structured in (False, True):
+                text='General information. '*100+intro+'US: USD 130,000–155,000 per year. India: USD 55,000–80,000 per year.'
+                job=dict(self.role, description=text)
+                if structured:
+                    job['compensation']={'summaryComponents':[dict(minValue=130000, maxValue=155000,
+                        currencyCode='USD',interval='Year',compensationType='Salary')]}
+                row=normalize(source,job)
+                self.assertTrue(row['market_note'])
+                self.assertEqual(self.review(**row)['category'],'check')
 
 
 if __name__ == '__main__':
