@@ -1,0 +1,6 @@
+private/
+__pycache__/
+*.pyc
+.DS_Store
+next-up-setup*.json
+choices*.json

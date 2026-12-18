@@ -1,0 +1,53 @@
+{
+  "name": "",
+  "roles": [
+    "content lead",
+    "creative director",
+    "editor",
+    "content strategist",
+    "marketing manager",
+    "producer",
+    "head of marketing",
+    "SEO",
+    "brand strategist",
+    "technical writer",
+    "copywriter",
+    "content operations"
+  ],
+  "skills": [
+    "positioning",
+    "storytelling",
+    "brand strategy",
+    "editorial",
+    "localisation",
+    "localization",
+    "content marketing",
+    "automation",
+    "organic search",
+    "marketing operations",
+    "copywriting",
+    "video production",
+    "content strategy",
+    "growth marketing",
+    "product marketing"
+  ],
+  "exclude_titles": [
+    "internship"
+  ],
+  "home_terms": [],
+  "timezone": "",
+  "hours_note": "",
+  "remote_only": true,
+  "prefer_async": true,
+  "allow_location_pitches": true,
+  "unpriced_jobs": "global",
+  "allow_unpriced_gigs": true,
+  "currency": "USD",
+  "minimum_annual": null,
+  "minimum_gig_hourly": null,
+  "proof": [],
+  "gig_queries": [],
+  "enabled_routes": null,
+  "extra_boards": [],
+  "gig_detail_limit": null
+}
