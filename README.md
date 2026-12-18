@@ -1,6 +1,8 @@
 # Next up · Remote work directory
 
-Some places to look for remote work, especially if you like working across time zones. Take any links you want for your own search.
+**[Browse and search all 721 links →](https://xoarjun.github.io/next-up/)**
+
+Filter for async work or global pay, copy links or export your shortlist. No download or sign-in required.
 
 | Company careers | Remote job boards |
 | --- | --- |
@@ -19,7 +21,7 @@ Some places to look for remote work, especially if you like working across time 
 
 [All 721 links in one CSV](links.csv) · [Companies](optional/directory/employers.csv) · [Job boards](optional/directory/boards.csv) · [Freelance sources](optional/directory/gigs.csv) · [Other directories](optional/directory/directories.csv)
 
-Download the folder and open **Open.html** to search and copy links or export a filtered CSV. No installation or account needed. If you already have a job search workflow, give your agent this instruction.
+For offline use, [download the ZIP](https://github.com/xoarjun/next-up/archive/refs/heads/main.zip), extract it and open **Open.html**. If you already have a job search workflow, give your agent this instruction.
 
 > Read links.csv and compare it with my existing sources. Suggest missing companies and boards that fit my search. Keep research leads separate and show me duplicates before making changes.
 
