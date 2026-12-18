@@ -63,3 +63,15 @@ nav{justify-content:space-between}.hero{padding-top:21px}.entry{gap:13px}
 }
 
 .leadForm{display:grid;gap:12px}.leadForm label{font-size:.92rem}.leadForm input,.leadForm select{display:block;width:100%;margin-top:3px}#leadResult{color:var(--red)}
+.leadForm .confirmGig{display:flex;align-items:center;gap:10px}.leadForm .confirmGig input{width:18px;min-height:18px;flex:none}.leadForm details label{display:block;margin-top:8px}.leadForm input[readonly]{opacity:.75}
+#controls[hidden],#switches[hidden],.board-tools[hidden]{display:none}
+.board-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:14px}
+.board-tools .minor{flex:1 1 240px;max-width:58ch}
+.board-tools .btns{gap:8px 14px}
+.none{grid-column:1/-1}
+.none p{margin-top:6px;color:var(--sub)}
+@media(max-width:640px){
+ .board-tools .btns{width:100%}
+ #refreshPublic{width:100%}
+ .board-tools .minor{font-size:.8rem}
+}

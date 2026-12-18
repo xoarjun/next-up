@@ -2,7 +2,7 @@
 
 **[Browse and search all 721 links →](https://xoarjun.github.io/next-up/)**
 
-Filter for async work or global pay, copy links or export your shortlist. No download or sign-in required.
+Search by company or field, filter for async work or global pay, and export a shortlist. No download or sign-in required. These are places to look for work. Individual openings and eligibility can change.
 
 | Company careers | Remote job boards |
 | --- | --- |
@@ -29,8 +29,12 @@ The first eight companies have evidence of async work and a shared international
 
 ## Optional daily search
 
-If you want a personal shortlist, give your coding agent this repository link with the request below.
+The optional personal tracker runs on your computer. **110 of the 721 sources support automatic public checks** across 92 employers and 18 boards. Those checks can find contract work. All 15 dedicated freelance platforms need a manual visit or a separately authorised workflow. Signing in never connects a private feed.
 
-> Download this repository into a new private folder, read optional/START.md and start the local setup wizard. Leave it open for me to choose my preferences, sign-ins and schedule.
+**With Claude Code or Codex**, send this prompt.
 
-Or run `python3 optional/board.py setup` from this folder. On Windows use `py -3 optional/board.py setup`. Requires Python 3.9+. The wizard is experimental. Public checks cover 110 sources. Signing into a site does not connect a private feed. Keep your own setup and search results private.
+> Download https://github.com/xoarjun/next-up into a new private folder, read optional/START.md and start the local setup wizard. Leave it open for me to choose my preferences, sign-ins and schedule.
+
+**On your own**, use [the Mac and Windows instructions](optional/START.md). With Python 3.9+ installed, run `python3 optional/board.py setup` from the extracted folder. On Windows use `py -3 optional/board.py setup`.
+
+Save your preferences, then choose **Check public sources now** in setup or on the board. Check **Needs review** for leads with uncertain pay or location. Use **Gigs → Add a public gig** to keep a brief you found elsewhere. Keep your setup, downloads and results private. The tracker is experimental. Always check the original posting.

@@ -4,7 +4,7 @@ Scheduling is optional. First put the extracted folder somewhere permanent that 
 
 If you used **Preview daily schedule → Enable daily refresh** in the wizard, skip installation here. Check status and the first actual run instead. Saving a preference alone never registers or removes a timer. When changing a schedule, remove the old one deliberately.
 
-Open a terminal in this folder as your regular user. On Windows, replace `python3` with `py -3`. Preview the time, folder and Python interpreter without installing anything.
+Use the **optional** folder as your regular user. From the extracted project folder, run `cd optional` once. On Windows, replace `python3` with `py -3`. Preview the time, folder and Python interpreter without installing anything.
 
 ```
 python3 schedule_board.py preview --at 08:00

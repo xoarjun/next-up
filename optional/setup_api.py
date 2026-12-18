@@ -3,7 +3,7 @@ import secrets,subprocess,sys
 import board,onboarding
 
 PREVIEW={}
-ENDPOINTS={'/lead','/begin','/progress','/complete','/refresh','/preview','/enable'}
+ENDPOINTS={'/lead','/review-gig','/begin','/progress','/complete','/refresh','/preview','/enable'}
 
 def scheduler(action,at):
     p=subprocess.run([sys.executable,'-B',str(board.ROOT/'schedule_board.py'),action,'--at',at],
@@ -32,13 +32,33 @@ def action(path,data):
     if path=='/complete':
         PREVIEW.clear()
         return onboarding.save(data)
-    if path=='/lead':
+    if path in ('/lead','/review-gig'):
+        review=path=='/review-gig'
+        if review:
+            data=data.copy()
+            confirmed=data.pop('checked',None)
+            terms=data.pop('terms',None)
+            if data.get('id')!='manual' or type(confirmed)!=bool or not isinstance(terms,dict):
+                raise ValueError('Review a public gig you added on this board.')
+            if terms:
+                if not confirmed or set(terms)!={'fee_total','total_hours','fee_percent','expenses','currency'}:
+                    raise ValueError('Confirm the brief and fill in all five fields, or leave the estimate blank.')
+                if not all(isinstance(v,str) and v.strip() for v in terms.values()):
+                    raise ValueError('Enter all amounts, including zero fees or expenses, or clear the estimate.')
+                terms['currency']=terms['currency'].upper()
+                if len(terms['currency'])!=3 or not terms['currency'].isascii() or not terms['currency'].isalpha():
+                    raise ValueError('Use a three-letter currency such as USD.')
         if set(data)!={'id','title','url','company','pay','location','kind'} or not all(isinstance(v,str) for v in data.values()):
             raise ValueError('Supply a listing and its source.')
-        cfg=finish_setup()
-        if cfg['accounts'].get(data['id'])!='confirmed':raise ValueError('Check access to this site first.')
-        site=next(r for r in board.public() if r['id']==data['id'])
+        if data['id']=='manual':
+            if data['kind']!='gig':raise ValueError('Use a public freelance posting.')
+            site=dict(id='manual',name='Added by you',url='')
+        else:
+            cfg=finish_setup()
+            if cfg['accounts'].get(data['id'])!='confirmed':raise ValueError('Check access to this site first.')
+            site=next(r for r in board.public() if r['id']==data['id'])
         clean={k:onboarding._text(data[k],k,450,blank=True) for k in ('title','company','pay','location','kind')}
+        if len(data['url'])>650:raise ValueError('Use a shorter public posting link without tracking parameters.')
         url=onboarding._proof_url(data['url'])
         if not url or not clean['title']:raise ValueError('Include the listing title and a public HTTPS link.')
         if not clean['kind'] in ('gig','job'):raise ValueError('Choose job or gig.')
@@ -46,11 +66,32 @@ def action(path,data):
                                 status='pending',needs_detail=True,relevant=True))
         records=board.get(board.D/'inbox.json',{})
         key=board.ranking.ident(row)
-        if key in records or any(k.get('id')==key for k in board.get(board.D/'review.json',[])):
-            raise ValueError('This link is already on the board. Search All results for its title.')
+        prior=records.get(key)
+        if data['id']=='manual':
+            row['from_gig_form']=True
+        if review:
+            if not prior or not prior.get('from_gig_form') or prior.get('url')!=url or prior.get('source')!='manual':
+                raise ValueError('Open the saved public gig again and keep its original link.')
+            row['seen']=prior['seen']
+            if confirmed:
+                day=board.today(board.profile(board.get(board.D/'profile.json')))
+                row.update(status='checked',needs_detail=False,detail_checked=day)
+                if terms:
+                    parsed=board.imported(dict(title=row['title'],kind='gig',**terms))
+                    if not parsed['fee_total'] or not parsed['total_hours'] or parsed['fee_percent']>100:
+                        raise ValueError('Enter a positive fee and hours, and a fee percentage between 0 and 100.')
+                    row.update({k:parsed[k] for k in terms},market_confirmed=True)
+        elif prior or any(k.get('id')==key for k in board.get(board.D/'review.json',[])):
+            raise ValueError('This link is already on the board. Search All gigs or All jobs for its title.')
         records[key]=row
         board.put(board.D/'inbox.json',records)
-        board.rebuild()
+        try:
+            board.rebuild()
+        except Exception:
+            if prior:records[key]=prior
+            else:del records[key]
+            board.put(board.D/'inbox.json',records)
+            raise
         return dict(ok=True,id=key)
     if path=='/refresh' and data=={'run':True}:
         cfg=finish_setup()

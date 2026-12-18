@@ -2,7 +2,7 @@
 
 ## Start the actual wizard
 
-A setup request means start `python3 board.py setup` in this extracted folder. On Windows use `py -3 board.py setup`. Leave the process running for the user and show its printed local address. This requires a local desktop session. If the user wants to browse first, point them to ../Open.html or Set-up.html. The file-only wizard can export a personal setup file. Plain browser ChatGPT can help with wording, but needs a local environment for the actual setup.
+From the extracted project folder run `python3 optional/board.py setup` (Windows `py -3 optional/board.py setup`). If already in the optional folder, omit the `optional/` prefix. Leave the process running for the user and show its printed local address. This requires a local desktop session. If the user wants to browse first, point them to ../Open.html or Set-up.html. The file-only wizard can export a personal setup file. Plain browser ChatGPT can help with wording, but needs a local environment for the actual setup.
 
 The wizard validates the choices, saves a draft after each completed step, launches official account pages only on a click, and requests review before saving. The user controls the wizard. Never auto-answer prompts, change their profile, overwrite their active setup or enable a timer based on inferred preferences. Do not request passwords, tokens, private account URLs, codes, cookies, recovery information or ID documents. Do not assume an account has been created, has been approved or has feed access.
 

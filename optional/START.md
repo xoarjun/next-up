@@ -4,26 +4,31 @@ For the list alone, open [Open.html](../Open.html) or import [links.csv](../link
 
 ## Start the wizard
 
-Open a terminal in the **optional** folder. This starts the local wizard in your browser.
+Use the **extracted project folder** containing `Open.html` and `optional` for all commands on this page. You need [Python 3.9 or newer](https://www.python.org/downloads/). The tracker uses only the Python standard library.
+
+- **Mac** · In Finder, right-click the extracted folder itself and choose **New Terminal at Folder**. It may be under **Services**. You can also type `cd ` with a trailing space in Terminal, drag the folder into the window and press Return.
+- **Windows** · Open that folder in File Explorer, type `cmd` in the address bar and press Enter. Replace `python3` with `py -3` throughout this page.
+
+Run this command to open the local wizard.
 
 ```
-python3 board.py setup
+python3 optional/board.py setup
 ```
 
-On Windows use `py -3 board.py setup`. You need [Python](https://www.python.org/downloads/) 3.9 or newer. No additional packages or AI account are required. The terminal prints a local address if your browser does not open. Leave it running while you use the wizard. Stop with Ctrl+C when you're finished.
+The terminal prints a local address if the browser does not open. Leave it running while you use the wizard. Stop with Ctrl+C when you're finished.
 
-**Using Claude Code or Codex?** Open this folder as your project and paste this one instruction.
+**Using Claude Code or Codex?** Open the extracted project folder and paste this instruction.
 
-> Start the Next up wizard with python3 board.py setup or the Windows equivalent. Leave it running while I make my choices. Do not fill things in, sign in or enable anything for me.
+> Start the Next up wizard from the project root with python3 optional/board.py setup or the Windows equivalent. Leave it running while I make my choices. Do not fill things in, sign in or enable anything for me.
 
-**No Python yet?** Open **Set-up.html** directly. This mode prepares a private file and cannot see an existing setup. Keep the tab open until you finish. Move the downloaded `next-up-setup.json` into the **optional** folder. When Python is ready, run these commands there.
+**No Python yet?** Open **optional/Set-up.html** directly. This mode prepares a private file and cannot see an existing setup. Keep the tab open until you finish. Move the downloaded `next-up-setup.json` into the **optional** folder. After installing Python, run both commands from the extracted project folder.
 
 ```
-python3 board.py apply-setup next-up-setup.json
-python3 board.py setup
+python3 optional/board.py apply-setup optional/next-up-setup.json
+python3 optional/board.py serve
 ```
 
-The first command replaces this copy’s search preferences and account checklist. It leaves tracked opportunities in place. Use a new folder if you already have a setup you want to keep. The second command opens your choices for review.
+The first command replaces this copy’s preferences and account checklist. It leaves tracked opportunities in place. Use a new folder if you already have a setup you want to keep. The second opens your board. Choose **Check public sources now** to collect listings or **My setup** to edit your preferences.
 
 ## What the wizard does
 
@@ -37,9 +42,11 @@ The local wizard saves a draft as you continue. Run the same setup command again
 
 ## Use it every day
 
-- **Public sources** · The collector covers 110 endpoints. Some return a recent slice. See **Source status** for failed and partial checks. A quiet board can mean a missed check. The rest of the directory needs individual review.
+- **Public sources** · Choose **Check public sources now** in Jobs, Gigs or Source status. Of 721 directory entries, 92 employers and 18 job boards have public checks. Some return a recent slice. The board reuses cached checks to respect provider limits. Look under **Source status** for failed and partial checks.
+- **Needs review** · A minimum applies to comparable amounts. You can get a short or empty list of matches. Missing rates, different currencies, overlapping salary bands, unclear hiring regions and conflicting requirements may need review. Verify the exact market and terms before applying. A gross hourly rate alone cannot establish a net rate. Hours and overlap notes are for your own review.
+- **Freelance work** · Public boards can include contracts. All 15 dedicated freelance sources require a manual visit or separate authorised access. Use **Gigs → Gig search ideas** for search terms and **Add a public gig** for a public brief. A private account is optional.
 - **Accounts** · Check **Source status → My accounts**. Confirming access only records your own report. The timer never signs in or fetches private feeds. With the local server running, use **Add a listing** on a confirmed source to save a public link and listing facts for review. For other options see [GIGS.md](GIGS.md). No applications, messages or paid actions are performed.
-- **Local tracking** · Run `python3 board.py serve` for decisions that save directly to this folder. Bookmark **private/index.html** to view offline. File-mode choices live in browser storage. Use **Tracker → Export changes** and `python3 board.py decisions "path/to/choices.json"` to save them to the folder.
+- **Local tracking** · Run `python3 optional/board.py serve` to reopen the board and save decisions. Bookmark **optional/private/index.html** to view offline. File-mode choices live in browser storage. Use **Tracker → Export changes** and `python3 optional/board.py decisions "path/to/choices.json"` to save them to the folder.
 - **More research** · [DAILY.md](DAILY.md) has an optional agent routine for checking the manual list and assessing uncertain opportunities. [GUIDE.md](GUIDE.md) describes optional assistance with interpreting a CV and work samples.
 
 Keep the **private/** folder and any downloaded setup or decision files to yourself. These contain preferences, work links, account choices and search records. Share the original untouched ZIP only.

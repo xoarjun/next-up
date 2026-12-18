@@ -49,8 +49,9 @@ def serve(setup=False):
                 with board.lock():
                     if not isinstance(choices,dict) or len(choices)!=1 or not set(choices)<={r['id'] for r in board.get(board.D/'review.json',[])}:raise ValueError()
                     board.decisions(choices)
-                    board.rebuild()
-                self.reply(b'OK')
+                    result=board.rebuild()
+                picks=dict(quick=result['quick'],updated=result['updated'])
+                self.reply(board.dump(picks).encode(),'application/json')
             except (ValueError,OSError,KeyError,TypeError):self.send_error(409)
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as http:
         addr='127.0.0.1:'+str(http.server_port)

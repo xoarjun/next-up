@@ -1,6 +1,14 @@
 # Find and review freelance work
 
-Start with [START.md](START.md). Open `private/plan.json` and look under `gigs`. The plan is a list of suggestions. Even with a daily refresh, this kit cannot sign into a marketplace or read your mail.
+Start with [START.md](START.md). Open **Gigs → Gig search ideas** for suggestions based on your preferences. The same list appears in `optional/private/plan.json` under `gigs`. The daily public check can find contracts on general boards and company sites. It cannot sign in to a marketplace or read your mail.
+
+## Save a public lead
+
+Open the local board with `python3 optional/board.py serve` from the extracted project folder. Choose **Gigs → Add a public gig**. Enter the title, a public HTTPS link and any facts you know. Look under **Pending details** for briefs that still need checking. No account is required for a public link. Never paste a private invite or a URL with a sign-in token.
+
+For a gig you added this way, use **Review or edit gig** on its card. Check the original posting and correct the details. The link stays fixed so your saved decisions carry over. Tick the box only when you checked the brief today. You can leave the estimate blank, or fill in the total payment, currency, hours, fee percentage and expenses to compare a net rate. Unknowns can still require review.
+
+The advanced instructions below use the **optional** folder. In the terminal, run `cd optional` once before using those commands.
 
 ## Add a lead from your own account
 

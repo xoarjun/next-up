@@ -85,7 +85,7 @@ def sampledata():
       ex(5,'Video producer','Studio Nine','Remote · Worldwide','$2,100 fixed','An explainer, captions and cutdowns. Confirm scope and licensing. Sample estimate includes fees and 24 hours.',total_hours=24,fee_percent=10,expenses=30,currency='USD',fee_total=2100,market_confirmed=True),
       ex(6,'Editorial workflow redesign','Pine & Finch','Worldwide · remote','USD 65–85 hourly','Content strategy and automation for a publication. Ask who owns the handoff.'),
       ex(7,'Brand strategist','Orbit Paper','Remote','','Series of three planning workshops. Request the full brief.',needs_detail=True)]
-    return dict(demo=True,version='2.1',updated='',profile=p,rows=ranking.prep(rows,p,[],now()),reports=[],tracker={},agenda=[],fresh='',day='')
+    return dict(demo=True,version='2.2',updated='',profile=p,rows=ranking.prep(rows,p,[],now()),reports=[],tracker={},agenda=[],fresh='',day='')
 def public():
     return get(ROOT/'directory/catalog.json',[])
 def prep_demo():
@@ -176,7 +176,9 @@ def rebuild(refresh=False):
         k=ranking.ident(r)
         if k not in rows or (rows[k].get('stale') and not r.get('stale')):rows[k]=dict(r)
         elif not r.get('stale'):
-            if r.get('pay') and not rows[k].get('pay'):rows[k]['pay']=r['pay']
+            if r.get('pay') and not rows[k].get('pay'):
+                rows[k]['pay']=r['pay']
+                rows[k]['posted_band']=r.get('posted_band')
     with (D/'gigs.csv').open(encoding='utf-8-sig',newline='') as f:
         reader=csv.DictReader(f)
         if reader.fieldnames!='title company location url pay summary'.split():raise ValueError('Check gigs.csv header.')
@@ -185,6 +187,8 @@ def rebuild(refresh=False):
             x=imported(dict(r,kind='gig'));rows[ranking.ident(x)]=x
     for k,r in get(D/'inbox.json',{}).items():
         merged=rows.get(k,{}).copy()
+        if r.get('pay') or r.get('pay_rechecked'):
+            merged.pop('posted_band',None)
         # Never inherit an old market estimate as a posted salary.
         for field,value in r.items():
             if value!='' or field not in merged:merged[field]=value
@@ -219,7 +223,8 @@ def rebuild(refresh=False):
         r['pick']=r in first
     setup=get(D/'setup.json',{})
     access={x['id']:setup.get('accounts',{}).get(x['id']) for x in cat if x['mode']=='account' and setup.get('accounts',{}).get(x['id']) in ('confirmed','later','blocked')}
-    front=dict(access=access,version='2.1',demo=False,profile={'name':p['name']},updated=now(),fresh=data['updated'],day=day,rows=ranked,reports=data['reports'],
+    front=dict(access=access,version='2.2',demo=False,profile={'name':p['name']},updated=now(),fresh=data['updated'],day=day,rows=ranked,reports=data['reports'],
+               gig_queries=action['gigs']['queries'],configured=bool(setup and setup.get('refresh') is not None),
                tracker=choices,checks=get(D/'checks.json',{}),agenda=action['manual_checks'],quick=[r['id'] for r in first],pending=len(action['gigs']['pending']))
     issue=[r['id'] for r in data['reports'] if r['status'] not in ('ok','cached')]
     summary=[day+' · Local shortlist','',str(len(rows))+' unique listings. Source warnings: '+(', '.join(issue) or 'none recorded')+'.',
@@ -228,6 +233,12 @@ def rebuild(refresh=False):
         summary+=['',r['kind'].upper()+' · '+r['id']+' · '+r['title']+' · '+r.get('company',''),r.get('url',''),
                   ('Location exception unconfirmed. ' if r['category']=='pitch' else '')+str(r.get('location',''))+' · '+(r.get('pay') or 'Pay unconfirmed'),
                   'Matches: '+', '.join(r['why'])+'. Verify: '+', '.join(r['checks'] or ['current terms'])+'.']
+    for k in ('job','gig'):
+        pending=[r for r in ranked if r['kind']==k and r['decision']=='new' and r['category']=='check']
+        if pending:
+            summary+=['',str(len(pending))+' '+k+' leads need review. Check pay, location and hours on the original listings.']
+            for r in pending[:3]:
+                summary+=[r['title']+' · '+r['id']+' · '+', '.join(r['checks']),r.get('url','')]
     put(D/'shortlist.txt','\n'.join(summary)+'\n')
     put(D/'index.html',(ROOT/'Sample.html').read_text(encoding='utf-8').replace('assets/example.js','latest.js').replace('"assets/','"../assets/'))
     put(D/'latest.js','window.NU='+dump(front)+';\n')
@@ -297,8 +308,12 @@ def main(argv):
                 if x['status']=='checked' and x['detail_checked'] and 'pay' in obj and not x['pay']:
                     prior={k:v for k,v in prior.items() if k not in ('pay','pay_market','annual_low','fee_total','market_confirmed')}
                     x['pay_rechecked']=True
-                elif x.get('pay'):x['pay_rechecked']=False
+                elif x.get('pay'):
+                    if x['pay']!=prior.get('pay'):
+                        prior={k:v for k,v in prior.items() if k not in ('annual_low','currency','fee_total','pay_market','market_confirmed')}
+                    x['pay_rechecked']=False
                 existing[key]={**prior,**{k:v for k,v in x.items() if v!='' or k not in prior}}
+                existing[key].pop('from_gig_form',None)
             put(D/'inbox.json',existing)
         rebuild(cmd=='refresh')
 

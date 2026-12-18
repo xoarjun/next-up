@@ -144,14 +144,36 @@ def load():
     return validate(dict(choices, profile=profile))
 
 
+def _draft(data):
+    """Remember navigation only in a draft. Existing drafts have no cursor."""
+    if not isinstance(data, dict) or 'cursor' not in data:
+        return _validated(data, partial=True)
+    data = dict(data)
+    cursor = data.pop('cursor')
+    result = _validated(data, partial=True)
+    if (not isinstance(cursor, dict) or set(cursor) not in ({'step'}, {'step', 'sites', 'active'})
+            or type(cursor['step']) is not int or not 0 <= cursor['step'] < 5):
+        raise ValueError('Check the saved setup step.')
+    if 'active' in cursor:
+        sites = cursor['sites']
+        allowed = {r['id'] for r in board.public() if r['mode'] == 'account'}
+        if (cursor['step'] != 2 or result['account_mode'] != 'choose'
+                or not isinstance(sites, list) or len(sites) > len(allowed)
+                or not all(isinstance(x, str) and x in allowed for x in sites)
+                or len(sites) != len(set(sites)) or cursor['active'] not in sites):
+            raise ValueError('Check the saved account walkthrough.')
+    result['cursor'] = cursor
+    return result
+
+
 def draft():
     data = board.get(board.D / 'setup-draft.json')
-    return None if data is None else _validated(data, partial=True)
+    return None if data is None else _draft(data)
 
 
 def progress(data):
     """A draft never replaces active settings or indicates completion."""
-    board.put(board.D / 'setup-draft.json', _validated(data, partial=True))
+    board.put(board.D / 'setup-draft.json', _draft(data))
     return {'ok': True}
 
 

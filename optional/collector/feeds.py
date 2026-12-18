@@ -533,7 +533,7 @@ def normalize(source, r):
         return None
 
     # Metadata-only feeds never contribute an excerpt, location, or inferred pay.
-    pay, summary = '', ''
+    pay, summary, posted_band = '', '', None
     if source['store_body']:
         extras = [clean(v) for v in r.get('pay_texts', [])]
         extras.extend(clean(r.get(k)) for k in ('summary', 'excerpt', 'jobExcerpt', 'descriptionHtml', 'content_text'))
@@ -543,6 +543,14 @@ def normalize(source, r):
         try:
             band = payfields.extract(kind, r, raw_title, body[:40000], [x[:30000] for x in extras])
             pay = pay_text(band)
+            if pay and band:
+                # Keep a single base range with its original unit. Never collapse
+                # multiple markets, an estimate or a bonus into guaranteed pay.
+                base = [b for b in payfields.unpack(band.quote) or [band] if not b.basis]
+                posted_band = {}
+                if len(base) == 1 and not base[0].market and base[0].qualifier != 'flexible':
+                    b = base[0]
+                    posted_band = dict(low=b.low, high=b.high, currency=b.currency, period=b.period)
         except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
             # Missing or malformed salary metadata should not drop the posting.
             pass
@@ -557,7 +565,7 @@ def normalize(source, r):
                          ' '.join((employment, title)), re.I)
     return dict(title=title[:300], company=company[:200], location=loc[:400], url=link,
                 summary=summary, kind='gig' if contract else 'job', published=posted or '', pay=pay,
-                source=source['id'], stale=False, credit=source['attribution'],
+                source=source['id'], stale=False, credit=source['attribution'], posted_band=posted_band,
                 credit_url=source.get('attribution_url') or link)
 
 
@@ -582,6 +590,8 @@ def pay_text(band):
                 amount = low if low == high else low + '–' + high
             label = ' '.join(filter(None, [value.currency, amount, value.period]))
         label = re.sub(r'\s*\{"salaryMin".*\}$', '', label)
+        for char in '€£–—':
+            label = label.replace(char.encode().decode('latin1'), char)
         if value.market:
             label = clean(value.market) + ' · ' + label
         basis={'equitycashvalue':'equity','equitypercentage':'equity'}.get(value.basis,value.basis)

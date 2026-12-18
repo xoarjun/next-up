@@ -11,6 +11,20 @@ Start with the file that fits your search. Each CSV opens in a spreadsheet. Filt
 
 Some sources serve more than one purpose. For example, ReliefWeb appears under boards and Modern Tribe’s freelance interest form appears under employers. Search the notes across the directory to find these as well.
 
+## Search and export
+
+Open [the live directory](https://xoarjun.github.io/next-up/) or [Open.html](../../Open.html). Try [video editor](https://xoarjun.github.io/next-up/#find=video+editor) or [marketing lead](https://xoarjun.github.io/next-up/#find=marketing+lead). Search includes suggested roles in the notes. They describe what to look for on a site. Check the site to see what is open today.
+
+Choose **Hide leads & paused** to omit unverified leads and paused sources before exporting. **Public feeds** selects only sources the optional tracker can check. All 15 dedicated freelance sources require individual review. The tracker can still find contracts through employer feeds and job boards.
+
+Choose **Copy view link** after filtering to share the same search on the public website, even from Open.html. The link includes the search words and filters, so leave private information out. The CSV download includes every matching row, including rows beyond the ones shown.
+
+## Use a feed reader
+
+Choose **RSS feeds** under source status. Copy a feed address from **Notes & sources** or import the `RSS_URL` column of [links.csv](../../links.csv). Ten sources use RSS or Atom in this edition. The other automatic checks use APIs or career pages. An empty cell means there is no configured RSS route for that source.
+
+For technical details, match the `route` field in [the catalog](catalog.json) to the `id` in [the collector routes](../collector/routes.json). Check the provider’s terms and refresh limits before using any endpoint.
+
 ## How to read the labels
 
 - **Auto** means this edition includes a collector route. A window covers a recent slice. An inventory aims to cover the source’s published list. Partial means a previous check was incomplete. Always consult the latest run for actual results.
@@ -25,7 +39,7 @@ The 110 automatic routes cover 92 employers and 18 boards. Other links are for i
 
 Use the evidence links before drawing conclusions about a job. **Global** indicates that the employer has described a shared pay benchmark or location-independent bands across countries. **Regional** indicates that location affects pay. **Role** refers to one opening or one kind of assignment. **Unknown** includes missing evidence and claims that need confirmation. A global pay policy can coexist with a limited list of hiring countries.
 
-An employer marked **async** describes an established asynchronous way of working. **Flexible** describes some freedom over hours. **Role** identifies a particular team or opening. Ask about required overlap, shifts and travel for the actual role. A board’s async filter can help find examples, but each posting needs a separate check.
+An employer marked **async** describes an established asynchronous way of working. **Flexible** describes some freedom over hours. **Role** identifies a particular team or opening. Use **Async mentions** in the directory to include individual roles and boards describing async work. Ask about required overlap, shifts and travel for the actual role.
 
 ## Sources and dates
 

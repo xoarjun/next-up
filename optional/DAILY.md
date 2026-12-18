@@ -16,6 +16,8 @@ If you want this checked daily, use your own agent’s recurring task feature on
 
 ## 1. Check the collection
 
+The commands below use the **optional** folder. From the extracted project folder, run `cd optional` once.
+
 Run commands in the kit folder. On Windows replace `python3` with `py -3`. Run `python3 board.py status` and compare the last **public** run with today’s date. A local rebuild can update the page without fetching anything. If the scheduled refresh was missed, run `python3 board.py refresh` once. If another run is active, wait for it.
 
 Read the source reports in `private/snapshot.json`, the profile, `private/plan.json` and `private/review.json`. Pick up unresolved leads from the previous dated review. Distinguish fresh results, cached copies, partial lists, failures and sources still to check. A recent slice may omit older open listings. Keep earlier leads and unresolved links when a source fails or a posting disappears. Verify closure separately.
@@ -37,6 +39,8 @@ Record actual manual checks in a JSON list under `private/`, then run `python3 b
 Use `found`, `none`, `partial`, `blocked` or `inactive`. Leave unvisited sources out. The board dates these observations today and shows the latest per source. Keep historical details in the dated review.
 
 ## 3. Check fit and pay
+
+Review the **Needs review** lane even when there are no automatic picks. For a positive minimum, the board compares explicit annual base pay in the chosen currency. A band crossing the minimum needs confirmation. A gross gig rate below the required net minimum can rule a lead out, but a higher gross rate alone cannot confirm net pay. Keep uncertain markets, residence rules and contradictory remote terms out of confirmed recommendations.
 
 Read the actual duties, including promising listings outside the automatic picks. Match one concrete responsibility to a supplied work example. Flag mandatory skills without evidence. Check hiring country, employment route, attendance, hours and overlap independently. For a plausible location exception, describe what could be delivered asynchronously and label the exception unconfirmed. Respect mandatory shifts and local requirements.
 
