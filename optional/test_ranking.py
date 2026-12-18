@@ -98,6 +98,8 @@ class RankingTests(unittest.TestCase):
         source=dict(kind='ashby',id='demo',store_body=True,attribution='Example')
         for restriction in ('Applicants must live in California.', 'US work authorization required.',
                             'Candidates are required to reside in Canada.', 'Only hiring in Canada.',
+                            'We require candidates to reside in Canada.', 'Canadian residency is required.',
+                            'This role requires candidates to reside in Canada.',
                             'We are unable to hire in India.', 'You must come to the office each week.'):
             with self.subTest(restriction=restriction):
                 data=dict(self.role, salary='USD 130,000 per year', description='About our work. '*100+restriction)

@@ -10,7 +10,9 @@ OFFICE_TEXT = re.compile(
     r'(?:in|to|into|from|at) (?:our |the |an )?(?:[\w-]+ ){0,3}office|'
     r'hybrid (?:team|schedule|arrangement)|days? (?:a |per )?week (?:in|at) (?:the |our )?office)\b')
 RESIDENCY = re.compile(
-    r'\b(?:(?:must|need to|required to|expected to|have to|should|can only) (?:currently )?(?:live|reside|work|be (?:located|based|resident|a resident)) (?:in|within|of|from)|'
+    r'\b(?:residen(?:cy|ce|t|ts)|resid(?:e|es|ing) (?:in|within)|'
+    r'(?:require[sd]?|expect[sd]?|need[sd]?) (?:[\w-]+ ){0,5}(?:to )?(?:live|work|be (?:located|based)) (?:in|within|from)|'
+    r'(?:must|need to|required to|expected to|have to|should|can only) (?:currently )?(?:live|reside|work|be (?:located|based|resident|a resident)) (?:in|within|of|from)|'
     r'(?:applicants?|candidates?|residents?|employees?|people|individuals?|those|someone) (?:who |are |currently |already |physically ){0,3}(?:living|residing|located|based|reside|live|working) (?:in|within|from)|'
     r'only (?:open|available|hiring|considering|accepting|eligible|for) (?:in|to|from|applicants|candidates)|'
     r'(?:country|location|geographic|residen(?:ce|cy)) (?:eligibility|requirements?|restrictions?)|'
